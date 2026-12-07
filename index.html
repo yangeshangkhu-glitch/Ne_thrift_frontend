@@ -1,73 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NE Thrift Storefront</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 text-gray-900 min-h-screen">
-    <header class="bg-white shadow">
-        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            <h1 class="text-3xl font-bold text-gray-900">NE Thrift Storefront</h1>
-        </div>
-    </header>
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 px-4 sm:px-0">
-            <div class="col-span-full text-center py-12">
-                <p class="text-lg text-gray-600">Loading products...</p>
-            </div>
-        </div>
-    </main>
-
-    <script>
-        fetch('https://ne-thrift-backend.onrender.com/api/products')
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                const container = document.getElementById('products-container');
-                container.innerHTML = '';
-                
-                if (data.length === 0) {
-                    container.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-lg text-gray-600">No products available.</p></div>';
-                    return;
-                }
-
-                data.forEach(product => {
-                    const card = document.createElement('div');
-                    card.className = 'bg-white overflow-hidden shadow rounded-lg border border-gray-200 flex flex-col justify-between';
-                    
-                    const title = product.title || 'Untitled Item';
-                    const price = product.price_inr ? `₹${product.price_inr}` : 'Price on request';
-                    const size = product.size ? `Size: ${product.size}` : 'Size: N/A';
-                    const condition = product.condition ? `Condition: ${product.condition}` : '';
-
-                    card.innerHTML = \`
-                        <div class="p-5 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="text-lg font-medium text-gray-900 truncate">\${title}</h3>
-                                <p class="mt-1 text-xl font-semibold text-indigo-600">\${price}</p>
-                                <div class="mt-4 flex flex-wrap gap-2">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                        \${size}
-                                    </span>
-                                    \${condition ? \`<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">\${condition}</span>\` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    \`;
-                    container.appendChild(card);
-                });
-            })
-            .catch(error => {
-                console.error('Error fetching products:', error);
-                const container = document.getElementById('products-container');
-                container.innerHTML = '<div class="col-span-full text-center py-12"><p class="text-lg text-red-600">Failed to load products. Please try again later.</p></div>';
-            });
-    </script>
-</body>
-</html>
+  <script>
+    async function loadProducts() {
+      const container = document.getElementById('products-container');
+      try {
+        const response = await fetch('https://ne-thrift-backend.onrender.com/api/products');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        console.log('Products loaded:', data);
+        // Add your rendering logic here
+      } catch (error) {
+        console.error('Fetch error:', error);
+        if (container) {
+          container.innerHTML = `<p style="color: red;">Error loading products: ${error.message}</p>`;
+        }
+      }
+    }
+    loadProducts();
+  </script>
