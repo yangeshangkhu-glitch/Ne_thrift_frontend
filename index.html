@@ -51,6 +51,12 @@
     ⚡ NE THRIFT ARCHIVE • CURATED DROPS FROM ACROSS THE NORTHEAST • VERIFIED SELLERS ⚡
   </div>
 
+  <!-- Beta Notice Banner -->
+  <div class="bg-neutral-900 border-b border-neutral-800 text-neutral-300 text-xs sm:text-sm py-2.5 px-4 text-center">
+    <span>🚧 This website is in the testing and improving stage. You can still list your item! Have suggestions? Drop a mail to </span>
+    <a href="mailto:support.nethrifthub@gmail.com" class="text-neon underline font-medium">support.nethrifthub@gmail.com</a>.
+  </div>
+
   <!-- Navbar -->
   <header class="sticky top-0 z-40 bg-darkbg/90 backdrop-blur-md border-b border-neutral-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -322,8 +328,14 @@
 
         if (error) throw error;
 
-        if (data && data.length > 0) {
-          allProducts = data;
+        const availableRows = (data || []).filter(
+          item => String(item.status || 'AVAILABLE').toUpperCase() !== 'SOLD'
+        );
+
+        if (availableRows.length > 0) {
+          allProducts = availableRows;
+        } else if (data && data.length > 0) {
+          allProducts = [];
         } else {
           // Show demo items if table is currently empty so user can test UI immediately
           allProducts = FALLBACK_PRODUCTS;
